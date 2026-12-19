@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課文一鍵變教材</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --apricot:#fdebc8; --sheet:#fff3d3; --line:#d9cf9c; --ink:#3b2a20; --soft:#7a6552;
+  --green:#2f6b4f; --coral:#e0644a; --mustard:#d99a1e; --blue:#3f6f8f; --plum:#8a4a6b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--apricot);color:var(--ink);font-family:"LXGW WenKai TC","Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;font-size:17px;line-height:1.8}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 22px 60px}
+header{display:flex;gap:20px;align-items:center;margin-bottom:30px}
+.mi{flex:none;width:84px;height:84px;border:2px solid var(--green);border-radius:4px;display:grid;place-items:center;font-size:48px;font-weight:700;color:var(--green);
+  background:
+   linear-gradient(to bottom right,transparent calc(50% - .6px),#2f6b4f55 50%,transparent calc(50% + .6px)),
+   linear-gradient(to bottom left,transparent calc(50% - .6px),#2f6b4f55 50%,transparent calc(50% + .6px)),
+   linear-gradient(to right,transparent calc(50% - .5px),#2f6b4f55 50%,transparent calc(50% + .5px)),
+   linear-gradient(to bottom,transparent calc(50% - .5px),#2f6b4f55 50%,transparent calc(50% + .5px)),var(--sheet)}
+h1{margin:0;font-size:34px;letter-spacing:.08em;font-weight:700}
+header p{margin:4px 0 0;color:var(--soft);font-size:16px;max-width:520px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:34px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start}}
+h2{font-size:20px;margin:0 0 10px;font-weight:700;color:var(--green)}
+h2 span{display:inline-block;width:28px;height:28px;line-height:26px;text-align:center;border:1.5px solid var(--green);border-radius:50%;font-size:15px;margin-right:8px}
+section+section{margin-top:28px}
+label{display:block;font-size:15px;color:var(--soft);margin-bottom:2px}
+input[type=text],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--mustard);outline-offset:1px}
+textarea.paper{min-height:300px;resize:vertical;border-radius:6px;line-height:36px;padding:0 14px;
+  background:repeating-linear-gradient(to bottom,var(--sheet) 0,var(--sheet) 35px,var(--line) 35px,var(--line) 36px)}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:15px;color:var(--soft)}
+.link{background:none;border:none;font:inherit;color:var(--green);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:12px}
+.opts .full{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--green)}
+.go{width:100%;margin-top:22px;padding:14px;font:inherit;font-size:20px;font-weight:700;letter-spacing:.2em;color:#fff;background:var(--green);border:none;border-radius:999px;cursor:pointer;transition:transform .15s,background .15s}
+.go:hover{background:#255a42}.go:active{transform:scale(.98)}
+.msg{min-height:26px;margin-top:8px;color:var(--coral);font-size:15px}
+.out{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sheet)}
+@media(max-width:560px){.out{grid-template-columns:1fr}.tabs{flex-direction:row!important;overflow-x:auto}}
+.tabs{display:flex;flex-direction:column;background:#f5dfae}
+.tab{font:inherit;font-size:16px;text-align:left;padding:13px 14px;border:none;border-bottom:1px solid #e4cd93;background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tab i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tab.on{background:var(--c);color:var(--t,#fff);font-weight:700}
+.tab.on i{background:var(--t,#fff)}
+.pane{padding:16px}
+.pane textarea{min-height:420px;resize:vertical;font-size:15px;line-height:1.75;background:#fffaea}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{font:inherit;font-size:16px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+.btn:hover{background:var(--green);color:#fff}
+.btn.fill{background:var(--green);color:#fff}
+.empty{padding:46px 24px;text-align:center;color:var(--soft)}
+.hint{margin-top:10px;font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mi" aria-hidden="true">課</div>
+    <div>
+      <h1>課文一鍵變教材</h1>
+      <p>貼上一份課文，一次生出生詞、語法、練習、活動與作業的提示詞，複製到你慣用的 AI 就能得到整套教材。</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <section>
+        <h2><span>一</span>貼上課文</h2>
+        <label for="title">課文標題</label>
+        <input id="title" type="text" placeholder="例如：週末去夜市">
+        <label for="text" style="margin-top:12px">課文內容</label>
+        <textarea id="text" class="paper" placeholder="把課文貼在這裡，對話或短文都可以。"></textarea>
+        <div class="meta"><span id="count">0 字・0 句</span><button class="link" id="sample" type="button">放入範例課文</button></div>
+      </section>
+
+      <section>
+        <h2><span>二</span>設定班級</h2>
+        <div class="opts">
+          <div><label for="level">學生程度</label>
+            <select id="level"><option>準備級（A1）</option><option selected>基礎級（A2）</option><option>進階級（B1）</option><option>高階級（B2）</option><option>流利級（C1）</option></select></div>
+          <div><label for="who">學習對象</label>
+            <select id="who"><option>成人學習者</option><option>大學生</option><option>青少年</option><option>兒童</option></select></div>
+          <div><label for="mins">課堂時間</label>
+            <select id="mins"><option>50</option><option selected>90</option><option>120</option></select></div>
+          <div><label for="lang">說明語言</label>
+            <select id="lang"><option>純華語</option><option>英文</option><option>日文</option><option>越南文</option><option>印尼文</option><option>泰文</option></select></div>
+          <div class="full"><label for="n">生詞數量：<b id="nv">12</b> 個</label>
+            <input id="n" type="range" min="6" max="20" value="12"></div>
+        </div>
+      </section>
+
+      <button class="go" id="go" type="button">一鍵生成</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+
+    <section>
+      <h2><span>三</span>取走教材</h2>
+      <div class="out" id="out">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="pane" id="pane">
+          <div class="empty">左邊貼好課文、按下「一鍵生成」，<br>這裡就會出現五份教材的提示詞。</div>
+        </div>
+      </div>
+      <p class="hint">提示詞可直接貼到 ChatGPT、Claude、Gemini 等工具。改了左邊的設定，右邊會跟著更新。</p>
+    </section>
+  </div>
+</div>
+
+<script>
+var SAMPLE_TITLE = "週末去夜市";
+var SAMPLE_TEXT = "小美：這個週末你有空嗎？我想去夜市逛逛。\n小明：好啊！我還沒去過台灣的夜市，聽說那裡的小吃很有名。\n小美：對，我們可以先吃珍珠奶茶，再去買一些好吃的東西。\n小明：太棒了！可是人會不會很多？\n小美：週末的人是比較多，所以我們七點以前去，應該就不用排隊了。\n小明：好，那我們在捷運站見面吧！";
+
+var MODS = [
+  {id:"vocab", name:"生詞", c:"#e0644a", t:"#fff"},
+  {id:"gram",  name:"語法", c:"#2f6b4f", t:"#fff"},
+  {id:"ex",    name:"練習", c:"#d99a1e", t:"#3b2a20"},
+  {id:"act",   name:"活動", c:"#3f6f8f", t:"#fff"},
+  {id:"hw",    name:"作業", c:"#8a4a6b", t:"#fff"},
+  {id:"all",   name:"合一版", c:"#3b2a20", t:"#fff4d6"}
+];
+
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value.trim()}
+
+function ctx(){
+  return {title:val("title"), text:$("text").value.trim(), level:val("level"), who:val("who"),
+          mins:val("mins"), lang:val("lang"), n:val("n")};
+}
+
+function head(x){
+  var explain = x.lang === "純華語" ? "全程使用簡單華語說明，不使用其他語言" : "說明與翻譯使用" + x.lang;
+  return "你是一位資深的華語教師與教材設計專家。請根據下方課文，為「" + x.who + "」設計教材。\n\n" +
+    "【班級資訊】\n- 學生程度：" + x.level + "\n- 課堂時間：" + x.mins + " 分鐘\n- 語言：" + explain + "\n\n" +
+    "【課文標題】" + (x.title || "（未命名）") + "\n【課文】\n" + x.text + "\n";
+}
+
+var PARTS = {
+  vocab: function(x){
+    var ex = x.lang === "純華語" ? "簡單華語解釋" : x.lang + "解釋";
+    return "【生詞】\n請從課文中挑出 " + x.n + " 個最值得教的生詞（優先選擇符合" + x.level + "、常用、且對理解課文關鍵的詞），用表格呈現：\n" +
+      "詞語｜拼音（標示聲調）｜詞性｜" + ex + "｜課文原句｜自編例句（1 句，貼近" + x.who + "的生活）｜常見搭配｜教學提示（可用動作、圖片或情境怎麼示意）\n" +
+      "表格後，請另外列出 3 個「可以不教」的詞，並說明原因。";
+  },
+  gram: function(){
+    return "【語法】\n請找出課文中最重要的 2 到 3 個語法點，每個語法點依序說明：\n" +
+      "1. 句型結構（用公式表示，例如：主詞 + 把 + 受詞 + 動詞 + 結果）\n2. 語意與使用情境\n" +
+      "3. 課文原句，再加 3 個由易到難的例句（附拼音）\n4. 學生常見偏誤，以及糾正的方法\n" +
+      "5. 教學步驟：引入、說明、操練、產出，各用一到兩句描述\n6. 與相近語法的比較（若有）";
+  },
+  ex: function(x){
+    return "【練習】\n請依課文設計課堂練習，題目要用到上面的生詞與語法點，難度符合" + x.level + "：\n" +
+      "- 選擇題 5 題\n- 填空題 5 題（附詞庫）\n- 句子排序或改寫 5 題\n- 課文理解問答 3 題\n" +
+      "最後附完整答案，並標註每題在測驗什麼（生詞、語法或理解）。";
+  },
+  act: function(x){
+    return "【課堂活動】\n請設計 3 個課堂活動（暖身、操練、產出），總時間配合 " + x.mins + " 分鐘。每個活動請寫出：\n" +
+      "活動名稱、學習目標、所需時間、分組方式、需要的材料、步驟（老師說什麼、學生做什麼）、可能遇到的問題與調整方式。\n" +
+      "其中至少一個是 Information Gap（雙人資訊差）活動，並附上 A、B 兩份學生工作單的完整內容。";
+  },
+  hw: function(){
+    return "【作業】\n請設計課後作業，包含：\n" +
+      "1. 基礎題：複習生詞與語法\n2. 應用題：把學到的內容用在自己的生活（例如寫 80 到 120 字短文，或錄一段 1 分鐘語音）\n" +
+      "3. 延伸挑戰（選做）\n" +
+      "並附評量標準（內容、語法與詞彙、流暢度，各 1 到 5 分，說明每一分的差別），以及預估完成時間。";
+  }
+};
+
+function build(id, x){
+  if(id === "all"){
+    return head(x) + "\n請依序完成以下五項，每項用標題分隔，格式清楚，可以直接放進教案或簡報。\n\n" +
+      ["vocab","gram","ex","act","hw"].map(function(k){return PARTS[k](x)}).join("\n\n");
+  }
+  return head(x) + "\n" + PARTS[id](x);
+}
+
+var cur = "vocab", made = false;
+
+function drawTabs(){
+  var box = $("tabs"); box.innerHTML = "";
+  MODS.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tab" + (m.id === cur ? " on" : "");
+    b.style.setProperty("--c", m.c); b.style.setProperty("--t", m.t);
+    b.setAttribute("role","tab"); b.setAttribute("aria-selected", m.id === cur);
+    b.innerHTML = "<i></i>" + m.name;
+    b.onclick = function(){cur = m.id; drawTabs(); drawPane();};
+    box.appendChild(b);
+  });
+}
+
+function drawPane(){
+  if(!made) return;
+  var x = ctx();
+  var pane = $("pane");
+  pane.innerHTML = '<textarea id="result" readonly></textarea>' +
+    '<div class="bar"><button class="btn fill" id="copy" type="button">複製這一份</button>' +
+    '<button class="btn" id="copyAll" type="button">複製合一版</button>' +
+    '<button class="btn" id="dl" type="button">下載 .txt</button></div>';
+  $("result").value = build(cur, x);
+  $("copy").onclick = function(){copyText($("result").value, this, "複製這一份")};
+  $("copyAll").onclick = function(){copyText(build("all", ctx()), this, "複製合一版")};
+  $("dl").onclick = function(){
+    var name = MODS.filter(function(m){return m.id === cur})[0].name;
+    var blob = new Blob([$("result").value], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (x.title || "課文") + "_" + name + ".txt";
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+}
+
+function copyText(s, btn, label){
+  var done = function(){btn.textContent = "已複製"; setTimeout(function(){btn.textContent = label}, 1500)};
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(s).then(done, function(){fallback(s); done()});
+  } else {fallback(s); done()}
+}
+function fallback(s){
+  var t = document.createElement("textarea"); t.value = s; document.body.appendChild(t);
+  t.select(); try{document.execCommand("copy")}catch(e){} document.body.removeChild(t);
+}
+
+function count(){
+  var s = $("text").value;
+  var chars = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+  var sents = (s.match(/[^。！？!?\n]+[。！？!?]?/g) || []).filter(function(a){return a.trim()}).length;
+  $("count").textContent = chars + " 字・" + sents + " 句";
+}
+
+$("text").addEventListener("input", function(){count(); if(made) drawPane()});
+$("sample").onclick = function(){
+  $("title").value = SAMPLE_TITLE; $("text").value = SAMPLE_TEXT; count(); $("msg").textContent = "";
+  if(made) drawPane();
+};
+$("n").addEventListener("input", function(){$("nv").textContent = this.value});
+["title","level","who","mins","lang","n"].forEach(function(id){
+  $(id).addEventListener("input", function(){if(made) drawPane()});
+});
+$("go").onclick = function(){
+  if(!$("text").value.trim()){
+    $("msg").textContent = "請先貼上課文，或按「放入範例課文」試試看。";
+    $("text").focus(); return;
+  }
+  $("msg").textContent = ""; made = true; drawPane();
+  $("out").scrollIntoView({behavior:"smooth", block:"nearest"});
+};
+
+drawTabs(); count();
+</script>
+</body>
+</html>
